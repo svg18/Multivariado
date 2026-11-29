@@ -6,3 +6,130 @@ output:
 ---
 # Coeficiente RV
 
+El **Coeficiente RV**, propuesto por Yves Escoufier (1973) y desarrollado en profundidad por Robert y Escoufier (1976), es una medida escalar multivariante que cuantifica el grado de similitud o asociación lineal global entre dos matrices de datos (o configuraciones geométricas) medidas sobre los mismos $n$ individuos.
+
+A diferencia del Análisis de Correlación Canónica (CCA), que descompone la relación entre dos bloques en múltiples pares de combinaciones lineales y requiere invertir matrices de covarianzas (lo cual falla cuando $p > n$ o cuando existe colinealidad perfecta), el Coeficiente RV resume la proximidad estructural entre ambas tablas en **un único índice numérico** acotado entre $0$ y $1$, funcionando como una generalización multivariante del coeficiente de determinación ($R^2$) o del coeficiente de correlación lineal de Pearson al cuadrado ($r^2$).
+
+## Concepto y Motivación Geométrica
+
+Supóngase que se dispone de dos conjuntos de variables cuantitativas observadas sobre los mismos $n$ objetos o individuos:
+
+* Una matriz $\mathbf{X}$ de dimensión $n \times p$ (con $p$ variables).
+* Una matriz $\mathbf{Y}$ de dimensión $n \times q$ (con $q$ variables).
+
+El número de variables en cada bloque no tiene por qué ser igual ($p \neq q$), e incluso puede superar al número de observaciones ($p, q > n$).
+
+Desde una perspectiva geométrica, cada matriz de datos (previamente centrada por columnas) induce una configuración de los $n$ individuos en el espacio euclídeo ($\mathbb{R}^p$ y $\mathbb{R}^q$, respectivamente). Toda la información relativa a las distancias y ángulos entre los $n$ individuos dentro de cada configuración queda completamente contenida en sus respectivas **matrices de productos cruzados entre individuos** (también llamadas matrices de operadores de Escoufier):
+
+$$\mathbf{W}_X = \mathbf{X}\mathbf{X}' \quad (n \times n) \qquad \text{y} \qquad \mathbf{W}_Y = \mathbf{Y}\mathbf{Y}' \quad (n \times n)$$
+
+El Coeficiente RV mide el **coseno del ángulo** entre las matrices $\mathbf{W}_X$ y $\mathbf{W}_Y$ dentro del espacio vectorial de las matrices simétricas de orden $n \times n$ dotado con el producto interno de Hilbert-Schmidt.
+
+## Formulación Matemática y Propiedades
+
+### Definición Formal
+
+Sean $\mathbf{X}$ ($n \times p$) e $\mathbf{Y}$ ($n \times q$) dos matrices centradas por columnas. El **Coeficiente RV** entre $\mathbf{X}$ e $\mathbf{Y}$ se define como:
+
+$$RV(\mathbf{X}, \mathbf{Y}) = \frac{\langle \mathbf{W}_X, \mathbf{W}_Y \rangle_{HS}}{\|\mathbf{W}_X\|_{HS} \, \|\mathbf{W}_Y\|_{HS}} = \frac{\text{tr}(\mathbf{W}_X \mathbf{W}_Y)}{\sqrt{\text{tr}(\mathbf{W}_X^2) \, \text{tr}(\mathbf{W}_Y^2)}}$$
+
+donde $\text{tr}(\cdot)$ denota la traza de la matriz (suma de los elementos de su diagonal principal) y $\langle \mathbf{A}, \mathbf{B} \rangle_{HS} = \text{tr}(\mathbf{A}'\mathbf{B})$ es el producto escalar de Hilbert-Schmidt.
+
+### Formulación Equivalente en Términos de Covarianzas
+
+Utilizando la propiedad cíclica de la traza ($\text{tr}(\mathbf{A}\mathbf{B}) = \text{tr}(\mathbf{B}\mathbf{A})$), el coeficiente puede expresarse directamente a partir de las matrices de covarianzas muestrales ($\mathbf{S}_{XX} = \frac{1}{n-1}\mathbf{X}'\mathbf{X}$, $\mathbf{S}_{YY} = \frac{1}{n-1}\mathbf{Y}'\mathbf{Y}$ y $\mathbf{S}_{XY} = \frac{1}{n-1}\mathbf{X}'\mathbf{Y}$):
+
+$$RV(\mathbf{X}, \mathbf{Y}) = \frac{\text{tr}(\mathbf{S}_{XY}\mathbf{S}_{YX})}{\sqrt{\text{tr}(\mathbf{S}_{XX}^2) \, \text{tr}(\mathbf{S}_{YY}^2)}}$$
+
+### Propiedades Fundamentales
+
+1. **Acotación:** $0 \le RV(\mathbf{X}, \mathbf{Y}) \le 1$.
+   * $RV(\mathbf{X}, \mathbf{Y}) = 0$ si y solo si todas las variables de $\mathbf{X}$ son ortogonales (incorreladas) a todas las variables de $\mathbf{Y}$ ($\mathbf{S}_{XY} = \mathbf{0}$).
+   * $RV(\mathbf{X}, \mathbf{Y}) = 1$ si y solo si existe una transformación ortogonal $\mathbf{Q}$ y un factor de escala constante $c > 0$ tal que $\mathbf{Y} = c\mathbf{X}\mathbf{Q}$ (es decir, ambas configuraciones son geométricamente idénticas salvo rotación, reflexión y homotecia).
+2. **Simetría:** $RV(\mathbf{X}, \mathbf{Y}) = RV(\mathbf{Y}, \mathbf{X})$.
+3. **Invariancia ante Transformaciones Rígidas y Escala Global:** El coeficiente es invariante ante traslaciones (centrado), rotaciones ortogonales y multiplicación de cualquiera de las matrices por un escalar distinto de cero. *(Nota: No es invariante ante reescalamientos individuales distintos por columna, por lo que se recomienda estandarizar las variables cuando tienen unidades heterogéneas).*
+4. **Caso Particular Univariante ($p = q = 1$):** Si $\mathbf{x}$ e $\mathbf{y}$ son dos vectores univariantes centrados, entonces:
+   $$RV(\mathbf{x}, \mathbf{y}) = \frac{(\mathbf{x}'\mathbf{y})^2}{(\mathbf{x}'\mathbf{x})(\mathbf{y}'\mathbf{y})} = r^2(\mathbf{x}, \mathbf{y})$$
+   coincidiendo exactamente con el cuadrado del coeficiente de correlación lineal de Pearson.
+
+
+## Inferencia Estadística y Coeficiente RV Modificado ($RV_{adj}$)
+
+**1 Contraste de Significación mediante Permutaciones**
+
+Dado que la distribución exacta del estadístico RV bajo la hipótesis nula de independencia entre bloques ($H_0: \text{ausencia de relación estructural}$) depende de la estructura de covarianzas interna de cada tabla y de la dimensionalidad, la significación estadística se evalúa mediante **pruebas de permutación (Monte Carlo)**:
+
+1. Se calcula el valor observado $RV_{obs}(\mathbf{X}, \mathbf{Y})$.
+2. Se permutan aleatoriamente las filas de una de las matrices (por ejemplo, $\mathbf{Y}^*$) manteniendo fija la otra ($\mathbf{X}$), rompiendo así la correspondencia entre individuos pero preservando la estructura interna de cada bloque.
+3. Se repite el procedimiento $B$ veces (típicamente $B = 999$ o $B = 9999$) para construir la distribución empírica bajo $H_0$.
+4. El $p\text{-valor}$ empírico se obtiene como la proporción de permutaciones que generan un valor mayor o igual al observado:
+   $$p\text{-valor} = \frac{1 + \sum_{b=1}^{B} I(RV_b^* \ge RV_{obs})}{B + 1}$$
+
+**2. Sesgo por Dimensionalidad y Coeficiente RV Ajustado ($RV_{adj}$)**
+
+Una limitación conocida del coeficiente RV clásico es que su valor esperado bajo independencia **no es cero**, sino que crece a medida que aumenta el número de variables ($p, q$) en relación con el tamaño muestral ($n$):
+
+$$E_{H_0}[RV(\mathbf{X}, \mathbf{Y})] \approx \frac{\sqrt{\text{tr}(\mathbf{S}_{XX}^2)\,\text{tr}(\mathbf{S}_{YY}^2)}}{(n - 1) \cdot \text{tr}(\mathbf{S}_{XX})\,\text{tr}(\mathbf{S}_{YY})} > 0$$
+
+Para corregir esta inflación en datos de alta dimensión, Smilde et al. (2009) propusieron el **Coeficiente RV Modificado ($RV_{adj}$)**, el cual resta los elementos diagonales de las matrices $\mathbf{W}_X$ y $\mathbf{W}_Y$ ($\tilde{\mathbf{W}}_X = \mathbf{W}_X - \text{diag}(\mathbf{W}_X)$):
+
+$$RV_{adj}(\mathbf{X}, \mathbf{Y}) = \frac{\text{tr}(\tilde{\mathbf{W}}_X \tilde{\mathbf{W}}_Y)}{\sqrt{\text{tr}(\tilde{\mathbf{W}}_X^2) \, \text{tr}(\tilde{\mathbf{W}}_Y^2)}}$$
+
+A diferencia del RV clásico, $RV_{adj}$ tiene valor esperado igual a $0$ bajo independencia (pudiendo tomar ligeros valores negativos por fluctuación muestral) y alcanza $1$ cuando las configuraciones coinciden.
+
+## Implementación Práctica en R
+
+A continuación se ilustra el cálculo, la prueba de permutaciones y el análisis matricial del Coeficiente RV utilizando el paquete `FactoMineR` (función `coeffRV()`) y `ade4` (función `RV.rtest()`) sobre el conjunto de datos `LifeCycleSavings`, evaluando la concordancia global entre el bloque económico y el bloque demográfico estudiados en el capítulo anterior.
+
+```{r coef-rv-ejemplo, message=FALSE, warning=FALSE, fig.width=8, fig.height=4.5}
+# 1. Carga de librerías necesarias
+library(FactoMineR) # Cálculo exacto y contraste asintótico/permutacional con coeffRV()
+library(ade4)       # Prueba de permutaciones de Monte Carlo con RV.rtest()
+library(ggplot2)    # Visualización de la distribución nula por permutaciones
+
+# 2. Carga y preparación de los datos (estandarizados por columna)
+data("LifeCycleSavings")
+
+X <- scale(LifeCycleSavings[, c("sr", "dpi", "ddpi")]) # Bloque Económico (50 x 3)
+Y <- scale(LifeCycleSavings[, c("pop15", "pop75")])      # Bloque Demográfico (50 x 2)
+
+# 3. Cálculo del Coeficiente RV y prueba de significación con FactoMineR
+resultado_rv <- coeffRV(X, Y)
+rv_obs <- resultado_rv$rv
+print(resultado_rv)
+
+# 4. Prueba de permutaciones de Monte Carlo (999 repeticiones)
+set.seed(123)
+n_perm <- 999
+rv_simulados <- replicate(n_perm, {
+  Y_perm <- Y[sample(nrow(Y)), , drop = FALSE]
+  coeffRV(X, Y_perm)$rv
+})
+
+# Cálculo del p-valor empírico
+p_valor_perm <- (1 + sum(rv_simulados >= rv_obs)) / (n_perm + 1)
+
+# 5. Visualización de la distribución empírica bajo H0 vs. RV observado
+df_perm <- data.frame(rv_simulado = rv_simulados)
+
+ggplot(df_perm, aes(x = rv_simulado)) +
+  geom_histogram(bins = 30, fill = "#56B4E9", color = "white", alpha = 0.8) +
+  geom_vline(xintercept = rv_obs, color = "#D55E00", linetype = "dashed", linewidth = 1.2) +
+  annotate(
+    "text",
+    x = rv_obs - 0.04,
+    y = Inf,
+    vjust = 2,
+    hjust = 1,
+    color = "#D55E00",
+    fontface = "bold",
+    label = paste0("RV observado = ", round(rv_obs, 4), "\n(p-valor = ", round(p_valor_perm, 4), ")")
+  ) +
+  theme_minimal() +
+  labs(
+    title = "Prueba de Permutaciones para el Coeficiente RV (999 iteraciones)",
+    subtitle = "Comparación entre la estructura económica (X) y demográfica (Y)",
+    x = "Valores del Coeficiente RV bajo H0 (Permutaciones)",
+    y = "Frecuencia"
+  )
+```

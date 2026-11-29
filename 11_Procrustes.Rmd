@@ -6,3 +6,150 @@ output:
 ---
 # Análisis de Procrustes
 
+El **Análisis de Procrustes** (denominado así en referencia al personaje mitológico griego Procusto, quien ajustaba a sus huéspedes al tamaño de su lecho) es un conjunto de técnicas matemáticas y estadísticas diseñadas para **comparar geométricamente dos o más configuraciones espaciales de puntos** correspondientes a los mismos $n$ objetos o individuos.
+
+En el análisis multivariante, resulta frecuente obtener distintas representaciones espaciales para un mismo conjunto de observaciones: por ejemplo, comparar la ordenación generada por un Análisis de Componentes Principales (ACP) frente a un Escalamiento Multidimensional (MDS), evaluar la concordancia entre dos bloques de variables (como datos ambientales frente a comunidades biológicas), o analizar la forma geométrica de especímenes en morfometría. Dado que las orientaciones, escalas y orígenes de los ejes factoriales suelen ser arbitrarios, una comparación directa punto por punto carecería de sentido sin antes alinear ambas estructuras en un marco de referencia común.
+
+## Fundamentos Geométricos y Transformaciones Permitidas
+
+Sean dos matrices de configuraciones espaciales $\mathbf{X}$ (matriz objetivo o de referencia, de dimensión $n \times p$) y $\mathbf{Y}$ (matriz a transformar o ajustar, de dimensión $n \times q$), donde cada fila $i = 1, \dots, n$ representa las coordenadas de un mismo individuo en ambos espacios. *(Si $p \neq q$, la matriz de menor dimensión se completa con columnas de ceros para igualar ambos espacios).*
+
+El **Análisis Ordinario de Procrustes (OPA)** busca transformar la configuración $\mathbf{Y}$ para superponerla de manera óptima sobre $\mathbf{X}$ aplicando exclusivamente **transformaciones de similitud** que preservan la forma interna (las distancias relativas y los ángulos entre puntos) de $\mathbf{Y}$:
+
+1. **Traslación:** Desplazamiento de ambas configuraciones para hacer coincidir sus centroides en el origen de coordenadas ($\mathbf{0}$), eliminando diferencias de posición.
+2. **Escalado Isotrópico (Homotecia):** Multiplicación de todas las coordenadas de $\mathbf{Y}$ por un único factor de escala escalar $c > 0$ para igualar el tamaño global (dispersión) de ambas nubes de puntos.
+3. **Rotación y Reflexión Ortogonal:** Giro rígido (y posible reflexión especular) de la configuración $\mathbf{Y}$ mediante una matriz ortogonal $\mathbf{Q}$ ($\mathbf{Q}'\mathbf{Q} = \mathbf{Q}\mathbf{Q}' = \mathbf{I}$) para alinear los ejes principales de ambas estructuras sin deformarlas.
+
+
+## Formulación Matemática y Solución mediante SVD
+
+### Función Objetivo (Suma de Cuadrados Residuales)
+
+Suponiendo que tanto $\mathbf{X}$ como $\mathbf{Y}$ han sido previamente centradas por columnas (traslación al origen), el problema de Procrustes consiste en encontrar el escalar $c > 0$ y la matriz ortogonal $\mathbf{Q}$ que minimicen la norma de Frobenius al cuadrado de la matriz de diferencias (residuos):
+
+$$M^2(\mathbf{X}, \mathbf{Y}) = \min_{c, \, \mathbf{Q}} \|\mathbf{X} - c\mathbf{Y}\mathbf{Q}\|_F^2 = \min_{c, \, \mathbf{Q}} \text{tr}\left[ (\mathbf{X} - c\mathbf{Y}\mathbf{Q})'(\mathbf{X} - c\mathbf{Y}\mathbf{Q}) \right]$$
+
+sujeto a la restricción $\mathbf{Q}'\mathbf{Q} = \mathbf{I}$.
+
+### Obtención Analítica mediante Descomposición en Valores Singulares (SVD)
+
+1. **Cálculo de la Matriz de Rotación Óptima ($\mathbf{Q}$):**
+   Se calcula la Descomposición en Valores Singulares (SVD) del producto matricial $\mathbf{Y}'\mathbf{X}$:
+   $$\mathbf{Y}'\mathbf{X} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}'$$
+   La matriz ortogonal óptima que maximiza la traza $\text{tr}(\mathbf{X}'\mathbf{Y}\mathbf{Q})$ viene dada por:
+   $$\hat{\mathbf{Q}} = \mathbf{U}\mathbf{V}'$$
+
+2. **Cálculo del Factor de Escala Óptimo ($c$):**
+   Derivando la función objetivo respecto a $c$ e igualando a cero, se obtiene:
+   $$\hat{c} = \frac{\text{tr}(\mathbf{X}'\mathbf{Y}\hat{\mathbf{Q}})}{\text{tr}(\mathbf{Y}'\mathbf{Y})} = \frac{\text{tr}(\mathbf{\Sigma})}{\text{tr}(\mathbf{Y}'\mathbf{Y})}$$
+   donde $\text{tr}(\mathbf{\Sigma})$ es la suma de los valores singulares de $\mathbf{Y}'\mathbf{X}$.
+
+3. **Configuración Ajustada y Estadístico $m_{12}^2$:**
+   La configuración transformada de $\mathbf{Y}$ sobre $\mathbf{X}$ es $\hat{\mathbf{Y}} = \hat{c}\mathbf{Y}\hat{\mathbf{Q}}$. Cuando ambas matrices se normalizan previamente para tener suma de cuadrados unitaria ($\text{tr}(\mathbf{X}'\mathbf{X}) = \text{tr}(\mathbf{Y}'\mathbf{Y}) = 1$), el error residual mínimo —denominado **estadístico de Procrustes $m_{12}^2$**— toma valores acotados entre $0$ y $1$:
+   $$m_{12}^2 = 1 - \left[\text{tr}(\mathbf{\Sigma})\right]^2$$
+   * $m_{12}^2 = 0$: Concordancia geométrica perfecta entre ambas configuraciones.
+   * $m_{12}^2 = 1$: Discrepancia total (ausencia absoluta de similitud espacial).
+
+*(Nota: A partir de $m_{12}^2$ suele reportarse también la **correlación de Procrustes**, definida como $r_{proc} = \sqrt{1 - m_{12}^2}$, análoga a un coeficiente de correlación lineal).*
+
+## Diagnóstico de Residuos y Prueba de Aleatorización (PROTEST)
+
+**1. Residuos Individuales por Observación**
+
+A diferencia del Coeficiente RV (que ofrece únicamente un índice resumen global), el Análisis de Procrustes permite descomponer el error total en la contribución de cada individuo $i = 1, \dots, n$:
+
+$$d_i^2 = \|\mathbf{x}_i - \hat{\mathbf{y}}_i\|^2 = \sum_{j=1}^{p} (x_{ij} - \hat{y}_{ij})^2$$
+
+de modo que $M^2 = \sum_{i=1}^{n} d_i^2$. Esto permite identificar qué observaciones específicas presentan mayor discrepancia entre las dos estructuras analizadas.
+
+**2. Contraste de Significación: Prueba PROTEST**
+
+Para evaluar si la concordancia observada entre $\mathbf{X}$ e $\mathbf{Y}$ es estadísticamente superior a la esperada por azar, Jackson (1995) propuso el **Test de Aleatorización de Procrustes (PROTEST)**:
+
+1. Se calcula el estadístico observado $m_{12, obs}^2$ (o su correlación asociada $r_{obs} = \sqrt{1 - m_{12, obs}^2}$).
+2. Se permutan aleatoriamente las filas de una de las matrices ($B$ veces, por ejemplo $B = 999$) rompiendo el emparejamiento entre individuos, y se recalcula el ajuste de Procrustes en cada iteración.
+3. El $p\text{-valor}$ empírico corresponde a la proporción de permutaciones que arrojan una concordancia igual o superior a la observada ($r_b^* \ge r_{obs}$, o equivalentemente $m_{12, b}^{2*} \le m_{12, obs}^2$).
+
+**3. Extensión: Análisis de Procrustes Generalizado (GPA)**
+
+Cuando se desea comparar simultáneamente $K > 2$ configuraciones espaciales ($\mathbf{X}_1, \mathbf{X}_2, \dots, \mathbf{X}_K$) —por ejemplo, en análisis sensorial o morfometría geométrica—, el **Análisis de Procrustes Generalizado (GPA)** ajusta iterativamente todas las configuraciones hacia una **configuración consenso** promedio ($\bar{\mathbf{X}}$), minimizando la suma total de distancias cuadráticas entre todas las configuraciones y el consenso.
+
+## Implementación Práctica en R
+
+A continuación se desarrolla un ejemplo completo en R utilizando el paquete `vegan` (funciones `procrustes()` y `protest()`) sobre el conjunto de datos `LifeCycleSavings`. El objetivo es comparar la configuración espacial de los $50$ países obtenida mediante el **bloque económico** ($\mathbf{X}$) frente a la configuración obtenida mediante el **bloque demográfico** ($\mathbf{Y}$), visualizando las discrepancias país por país.
+
+```{r procrustes-ejemplo-completo, message=FALSE, warning=FALSE, fig.width=9, fig.height=6}
+# 1. Carga de librerías necesarias
+library(vegan)     # Análisis de Procrustes (procrustes) y prueba PROTEST (protest)
+library(ggplot2)   # Visualización personalizada de vectores residuales
+
+# 2. Carga y preparación de los datos (estandarizados)
+data("LifeCycleSavings")
+
+X_econ <- scale(LifeCycleSavings[, c("sr", "dpi", "ddpi")]) # Configuración de referencia (50 x 3)
+Y_demo <- scale(LifeCycleSavings[, c("pop15", "pop75")])      # Configuración a rotar/ajustar (50 x 2)
+
+# 3. Ajuste del Análisis Ordinario de Procrustes (simétrico)
+# Nota: symmetric = TRUE normaliza ambas matrices para obtener el estadístico acotado m12^2
+ajuste_proc <- procrustes(X_econ, Y_demo, symmetric = TRUE)
+summary(ajuste_proc)
+
+# 4. Prueba de significación estadística PROTEST (999 permutaciones)
+set.seed(123)
+test_protest <- protest(X_econ, Y_demo, permutations = 999)
+print(test_protest)
+
+# 5. Extracción de residuos individuales e identificación de países más discrepantes
+residuos_ind <- residuals(ajuste_proc)
+df_residuos <- data.frame(
+  Pais = rownames(LifeCycleSavings),
+  Residuo = residuos_ind
+)
+df_residuos <- df_residuos[order(-df_residuos$Residuo), ]
+
+cat("\nTop 5 países con mayor discrepancia estructural (mayores residuos):\n")
+print(head(df_residuos, 5))
+
+# 6. Gráfico de Superposición de Procrustes con ggplot2 (Dimensiones 1 y 2)
+# X: Coordenadas objetivo (Bloque Económico) | Yrot: Coordenadas rotadas (Bloque Demográfico)
+df_plot <- data.frame(
+  Pais = rownames(LifeCycleSavings),
+  X1 = ajuste_proc$X[, 1],
+  X2 = ajuste_proc$X[, 2],
+  Y1 = ajuste_proc$Yrot[, 1],
+  Y2 = ajuste_proc$Yrot[, 2],
+  Residuo = residuos_ind
+)
+
+ggplot(df_plot) +
+  # Segmentos (flechas) que conectan la posición demográfica ajustada con la posición económica real
+  geom_segment(
+    aes(x = Y1, y = Y2, xend = X1, yend = X2, color = Residuo),
+    arrow = arrow(length = unit(0.18, "cm")),
+    linewidth = 0.7,
+    alpha = 0.85
+  ) +
+  # Puntos de la configuración objetivo (Económica)
+  geom_point(aes(x = X1, y = X2), color = "#1B4F72", size = 2.2) +
+  # Etiquetas para los países con residuos más altos
+  geom_text(
+    data = subset(df_plot, Residuo > quantile(Residuo, 0.80)),
+    aes(x = X1, y = X2, label = Pais),
+    vjust = -0.6,
+    size = 3.2,
+    fontface = "bold",
+    color = "#2C3E50"
+  ) +
+  scale_color_gradient(low = "#5DADE2", high = "#E74C3C", name = "Residuo (di)") +
+  theme_minimal() +
+  labs(
+    title = "Superposición de Procrustes: Estructura Económica vs. Demográfica",
+    subtitle = paste0(
+      "m12^2 = ", round(test_protest$ss, 4),
+      " | Correlación de Procrustes r = ", round(test_protest$t0, 4),
+      " (p-valor = ", test_protest$signif, ")"
+    ),
+    x = "Dimensión 1 (Alineada)",
+    y = "Dimensión 2 (Alineada)"
+  )
+```
