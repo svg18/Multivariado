@@ -184,4 +184,17 @@ formulación-matemática-y-extracción-de-variables-canónicas
 pruebas-de-significación-e-interpretación
 implementación-práctica-en-r-1
 coeficiente-rv
+concepto-y-motivación-geométrica
+formulación-matemática-y-propiedades
+definición-formal
+formulación-equivalente-en-términos-de-covarianzas
+propiedades-fundamentales
+inferencia-estadística-y-coeficiente-rv-modificado-rv_adj
+implementación-práctica-en-r-2
 análisis-de-procrustes
+fundamentos-geométricos-y-transformaciones-permitidas
+formulación-matemática-y-solución-mediante-svd
+función-objetivo-suma-de-cuadrados-residuales
+obtención-analítica-mediante-descomposición-en-valores-singulares-svd
+diagnóstico-de-residuos-y-prueba-de-aleatorización-protest
+implementación-práctica-en-r-3
