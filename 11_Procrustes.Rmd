@@ -153,3 +153,20 @@ ggplot(df_plot) +
     y = "Dimensión 2 (Alineada)"
   )
 ```
+*Parámetros de la transformación geométrica*
+
+Para lograr el ajuste óptimo, R aplicó las siguientes transformaciones a la matriz objetivo:
+
+Rotation matrix ($2 \times 3$): Indica cómo se rotaron y proyectaron los $2$ ejes de la matriz objetivo hacia las $3$ dimensiones de la matriz de referencia para alinear ambas configuraciones.
+
+Translation of averages: Vector que muestra el desplazamiento aplicado para centrar ambas configuraciones en el origen. Valores como 5.73e-19 o 1.80e-18 son prácticamente $0$ (errores de redondeo de punto flotante), lo que indica que ambas matrices ya venían previamente centradas en su media.
+
+Scaling of target: 0.5389952: Es el factor de dilatación/contracción ($c$). Las coordenadas de la matriz objetivo se multiplicaron por $\approx 0.539$ (reduciendo su escala casi a la mitad) para igualar la dispersión de la matriz de referencia.
+
+*Métricas de error y calidad del ajuste*
+
+Procrustes sum of squares: 0.7094841: Es la suma de las distancias euclidianas al cuadrado ($m^2$ o $SS$) entre cada punto de la configuración ajustada y su punto homólogo en la matriz de referencia. Cuanto más cercano a $0$, mejor es la concordancia; en este caso hay una discrepancia moderada-alta (el máximo teórico cuando la configuración objetivo está estandarizada es $1$).   
+
+Procrustes root mean squared error: 0.1191205: Es el error cuadrático medio (RMSE), calculado como $\sqrt{\frac{0.7094841}{50}}$. Representa la distancia promedio (error típico) que separa a cada par de puntos homólogos tras la superposición.   
+
+Quantiles of Procrustes errors: Muestra la distribución de los $50$ residuos individuales (distancias entre puntos):Min (0.0244): El punto con mejor ajuste tiene una discrepancia mínima de $0.0244$.Median (0.0919): El $50\%$ de los objetos tiene un error de ajuste igual o inferior a $0.0919$.Max (0.3837): El objeto más atípico o peor ajustado presenta una distancia de $0.3837$ respecto a su contraparte.
